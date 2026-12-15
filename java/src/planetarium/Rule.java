@@ -43,9 +43,32 @@ public interface Rule {
             if (item.entry() == null) {
                 return Optional.empty();
             }
-            return item.sha256().equals(item.entry().sha256())
+            return item.sha256().equalsIgnoreCase(item.entry().sha256())
                     ? Optional.empty()
                     : Optional.of("контрольная сумма не совпадает (файл повреждён)");
+        };
+    }
+
+    /** Сверяет разрешение из манифеста с первым реальным видеопотоком. */
+    static Rule actualResolution() {
+        return actualResolution(MediaProbe::read);
+    }
+
+    static Rule actualResolution(MediaProbe.Reader probe) {
+        return item -> {
+            if (item.entry() == null || !(item.extension().equals(".mp4") || item.extension().equals(".mov"))) {
+                return Optional.empty();
+            }
+            try {
+                MediaProbe.Dimensions actual = probe.read(item.path());
+                if (actual.width() != item.entry().width() || actual.height() != item.entry().height()) {
+                    return Optional.of("разрешение в manifest.json " + item.entry().width() + "x" + item.entry().height()
+                            + " не совпадает с фактическим " + actual.width() + "x" + actual.height());
+                }
+                return Optional.empty();
+            } catch (java.io.IOException e) {
+                return Optional.of("не удалось проверить видеопоток: " + e.getMessage());
+            }
         };
     }
 }

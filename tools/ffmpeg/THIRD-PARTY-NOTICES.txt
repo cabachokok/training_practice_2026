@@ -1,0 +1,9 @@
+Third-party component: FFmpeg ffprobe
+
+The Windows application image includes ffprobe.exe from the Gyan.dev FFmpeg 9.1 essentials build (static x64 build, GPL version 3). The exact archive is pinned by SHA-256 in tools/packaging/prepare-ffmpeg.ps1. The image build copies the upstream LICENSE and README.txt into app/ as FFMPEG-LICENSE.txt and FFMPEG-BUILD-INFO.txt.
+
+Build archive: https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip
+Build information and source commit: https://www.gyan.dev/ffmpeg/builds/
+FFmpeg source commit listed by the build: https://github.com/FFmpeg/FFmpeg/commit/74e4393595
+
+The bundled executable is a separate command-line process used only to read video metadata. Preserve the included license and build-information files when redistributing the application image. These files do not contain the complete corresponding source for the GPLv3 build; verify and satisfy the applicable source-distribution requirements before public redistribution.

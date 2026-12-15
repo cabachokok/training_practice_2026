@@ -1,0 +1,30 @@
+{
+  "scene_01.mp4": {
+    "resolution": [
+      4096,
+      4096
+    ],
+    "sha256": "b47ec1fb1616c1e292dc564028af3444b3f1832b65850eb0cce6de806a2d7ac8"
+  },
+  "scene_02.avi": {
+    "resolution": [
+      4096,
+      4096
+    ],
+    "sha256": "7d40d7f669eb1521ff36af4c92929507daf070f551c6f4038a18d976855f87e9"
+  },
+  "scene_03_lowres.mp4": {
+    "resolution": [
+      2048,
+      2048
+    ],
+    "sha256": "bfa51f1a76e07e0d54d080f7eb8b68e90255dbcbeadce2c7bbffb9c7f2130fc0"
+  },
+  "scene_04.mp4": {
+    "resolution": [
+      4096,
+      4096
+    ],
+    "sha256": "17b5717e21e219c1071c08dbee0f3179f9e61b30239bc5e9c0bd1c872550f01f"
+  }
+}

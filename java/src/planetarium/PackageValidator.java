@@ -43,6 +43,7 @@ public final class PackageValidator {
                 }
                 checked++;
                 PackageItem item = new PackageItem(name, PackageItem.extensionOf(name), file, manifest.get(name));
+                journal.addFile(item);
                 List<String> fileErrors = new ArrayList<>();
                 for (Rule rule : rules) {
                     rule.check(item).ifPresent(fileErrors::add);

@@ -1,0 +1,4 @@
+/dist/
+/webapp/data/
+/tools/ffmpeg/vendor/*.zip
+/tools/ffmpeg/vendor/*.part
