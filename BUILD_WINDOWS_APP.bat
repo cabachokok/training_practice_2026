@@ -70,7 +70,7 @@ if not exist "%SQLITE%" (
 
 if not exist "%ROOT%tools\ffmpeg\vendor" mkdir "%ROOT%tools\ffmpeg\vendor"
 if defined FFURL (
-  echo Checking or downloading the pinned FFmpeg 9.1 essentials build (about 113 MB).
+  echo Checking or downloading the pinned FFmpeg 9.1 essentials build, about 113 MB.
   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ROOT%tools\packaging\download-ffmpeg.ps1" -Url "%FFURL%" -Archive "%FFZIP%"
   if errorlevel 1 (
     echo ERROR: FFmpeg download or SHA-256 verification failed. Rerun the build to retry.
