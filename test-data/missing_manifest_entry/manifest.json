@@ -1,0 +1,10 @@
+{
+  "planetarium_demo.mp4": {
+    "resolution": [4000, 4000],
+    "sha256": "60ec98c0de907e8b3f29f843856974198c30327613ee1fb476aaf69543935c29"
+  },
+  "missing_scene.mp4": {
+    "resolution": [4000, 4000],
+    "sha256": "60ec98c0de907e8b3f29f843856974198c30327613ee1fb476aaf69543935c29"
+  }
+}

@@ -8,7 +8,7 @@
 - `java/src/planetarium/` — исходники настольного приложения;
 - `java/test/planetarium/` — автоматические тесты, включая SQLite и демонстрационные пакеты;
 - `java/lib/` — SQLite JDBC для сборки;
-- `test-data/` — исправный пакет и пакет с намеренно неверной контрольной суммой;
+- `test-data/` — демонстрационные папки для успешного прогона и ошибок: `valid_package`, `invalid_checksum`, `missing_manifest`, `malformed_manifest`, `missing_manifest_entry`;
 - `tools/packaging/` — сценарии подготовки зависимостей Windows-сборки;
 - `tools/ffmpeg/THIRD-PARTY-NOTICES.txt` — сведения о сторонней сборке FFmpeg и лицензии.
 
@@ -24,6 +24,14 @@ python apply_profile.py
 
 `make_package.py` создаёт тестовую папку `media_package/`, `validator.py` проверяет её, `apply_profile.py` демонстрирует применение профиля.
 
+Для проверки Python-валидатора выполните из корня репозитория:
+
+```bash
+python -m unittest discover -s procedural -p 'test_validator.py'
+```
+
+В тестах проверяются корректный пакет, оба направления сверки манифеста, отсутствующий и повреждённый JSON и некорректные поля.
+
 ## Запуск и тестирование Java-приложения
 
 Для разработки нужен JDK 21 или новее. Инструкции запуска находятся в `java/README.md`.
@@ -33,7 +41,7 @@ python apply_profile.py
 - Windows: `java/test.bat`;
 - Linux/macOS: из `java/` выполнить `bash test.sh`.
 
-В `test-data/` находятся `valid_package` и `invalid_checksum`. Для проверки реальных видео при запуске из исходников нужен `ffprobe` в `PATH`.
+В `test-data/` находятся пять сценариев. Их описание и ожидаемые результаты — в `test-data/README.md`. Для проверки реальных видео при запуске из исходников нужен `ffprobe` в `PATH`; в переносимом Windows-образе он включён рядом с приложением.
 
 ## Переносимый образ Windows
 

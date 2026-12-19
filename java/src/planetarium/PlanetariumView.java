@@ -187,7 +187,8 @@ final class PlanetariumView extends JPanel {
             @Override public Component getListCellRendererComponent(JList<?> list, Object value, int index,
                     boolean selected, boolean focus) {
                 JLabel item = (JLabel) super.getListCellRendererComponent(list, value, index, selected, focus);
-                if (value instanceof Profile p) item.setText(p.name() + "  ·  яркость " + p.brightness() + "%  ·  звук " + p.volume() + "%");
+                if (value instanceof Profile p) item.setText(p.name() + "  ·  порог " + p.minVideoWidth() + "×" + p.minVideoHeight()
+                        + "  ·  аудио " + (p.audioRequired() ? "обязательно" : "не требуется"));
                 item.setBorder(new EmptyBorder(7, 8, 7, 8));
                 return item;
             }

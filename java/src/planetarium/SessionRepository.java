@@ -54,13 +54,17 @@ public final class SessionRepository {
             c.setAutoCommit(false);
             try {
                 String status;
-                try (PreparedStatement q = c.prepareStatement("SELECT validation_status FROM MediaPackage WHERE id=?")) {
+                String packageProfileId;
+                try (PreparedStatement q = c.prepareStatement("SELECT validation_status,profile_id FROM MediaPackage WHERE id=?")) {
                     q.setString(1, packageId);
                     try (var rs = q.executeQuery()) {
                         if (!rs.next()) throw new SQLException("Пакет проверки не найден");
                         status = rs.getString(1);
+                        packageProfileId = rs.getString(2);
                     }
                 }
+                if (!profile.id().equals(packageProfileId))
+                    throw new SQLException("Запуск запрещён: профиль отличается от проверенного пакета");
                 if (!"PASSED".equals(status)) throw new SQLException("Запуск запрещён: пакет не прошёл проверку");
                 try (PreparedStatement q = c.prepareStatement(
                         "SELECT COUNT(*), SUM(CASE WHEN status='FAILED' THEN 1 ELSE 0 END) FROM MediaFile WHERE package_id=?")) {
@@ -76,11 +80,11 @@ public final class SessionRepository {
                     p.setString(1, sessionId); p.setString(2, packageId); p.setString(3, profile.id()); p.setString(4, now); p.executeUpdate();
                 }
                 try (PreparedStatement p = c.prepareStatement("""
-                        INSERT INTO DeviceCommand(session_id,parameter_id,equipment_id,value,status,response_code)
-                        VALUES(?,?, 'SIM-1', ?, 'SIMULATED', 'NO_HARDWARE')""")) {
+                        INSERT INTO DeviceCommand(session_id,parameter_id,equipment_id,value,status,response_code,sent_at)
+                        VALUES(?,?, 'SIM-1', ?, 'SIMULATED', 'NO_HARDWARE', ?)""")) {
                     for (String key : List.of("brightness", "volume", "scene_order")) {
                         p.setString(1, sessionId); p.setString(2, profile.id() + "-" + key);
-                        p.setString(3, profile.parameter(key)); p.addBatch();
+                        p.setString(3, profile.parameter(key)); p.setString(4, Instant.now().toString()); p.addBatch();
                     }
                     p.executeBatch();
                 }

@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
 
-/** Coordinates the existing validator, profile simulator and SQLite repository. */
+/** Coordinates validation, profile simulation and persistence in SQLite. */
 public final class DesktopWorkflow {
     private DesktopWorkflow() {}
 
@@ -18,7 +18,8 @@ public final class DesktopWorkflow {
         try {
             Journal validation = new PackageValidator(List.of(
                     Rule.allowedFormats(Set.of(".mp4", ".mov")), Rule.described(),
-                    Rule.minResolution(4000, 4000), Rule.checksum(), Rule.actualResolution())).validate(folder);
+                    Rule.minResolution(profile.minVideoWidth(), profile.minVideoHeight()), Rule.checksum(),
+                    Rule.actualResolution(), Rule.audioRequired(profile.audioRequired()))).validate(folder);
             copy(validation, result);
             if (validation.errorCount() == 0 && validation.files().isEmpty()) {
                 result.error("[ОШИБКА] Медиапакет не содержит видеофайлов");
@@ -45,8 +46,8 @@ public final class DesktopWorkflow {
 
     private static void copy(Journal source, Journal target) {
         source.files().forEach(target::addFile);
-        for (String line : source.lines()) {
-            if (line.startsWith("[ОШИБКА]")) target.error(line); else target.info(line);
+        for (Journal.Message message : source.messages()) {
+            if (message.error()) target.error(message.text()); else target.info(message.text());
         }
     }
 }

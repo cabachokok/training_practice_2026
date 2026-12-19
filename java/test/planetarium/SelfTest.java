@@ -75,9 +75,9 @@ public final class SelfTest {
     private static void missingManifestIsReported() throws Exception {
         Path dir = packageDir(Map.of("ok.mp4", "data"), null);
         Journal j = validator().validate(dir);
-        check("без manifest.json есть ошибка", j.lines().contains("В пакете нет файла manifest.json"));
-        check("без manifest.json проверено 0 файлов", j.lines().contains(
-                "СТАТУС: ОШИБКА. Проверено файлов: 0. Найдено проблем: 1"));
+        check("без manifest.json есть ошибка", j.lines().contains("[ОШИБКА] В пакете нет файла manifest.json"));
+        check("без manifest.json ошибка проверена по файлу", j.lines().contains(
+                "СТАТУС: ОШИБКА. Проверено файлов: 1. Найдено проблем: 2"));
     }
 
     private static void undescribedFileIsReported() throws Exception {
@@ -108,7 +108,7 @@ public final class SelfTest {
 
     private static void profileWithVolumeFailureBlocksStart() {
         Map<String, Profile> db = Profile.standard();
-        db.put("3", new Profile("3", "Тестовый сбой", 50, 100, "1"));
+        db.put("3", new Profile("3", "Тестовый сбой", 50, 100, "1", 4000, 4000, false));
         Journal j = new ProfileApplier(new SimulatedEquipment()).apply("3", db);
         check("профиль 3: одна ошибка", j.errorCount() == 1);
         check("профиль 3: отказ по громкости", j.lines().contains(

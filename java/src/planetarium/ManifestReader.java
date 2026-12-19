@@ -18,15 +18,21 @@ public final class ManifestReader {
     private ManifestReader() {}
 
     public static Map<String, Entry> read(Path file) throws IOException {
-        Object root = new JsonParser(Files.readString(file, StandardCharsets.UTF_8)).parseValue();
+        Object root = new JsonParser(Files.readString(file, StandardCharsets.UTF_8)).parseDocument();
         Map<String, Entry> result = new LinkedHashMap<>();
         for (Map.Entry<String, Object> item : asMap(root).entrySet()) {
+            String name = item.getKey();
+            if (name.isBlank() || name.equals(".") || name.equals("..") || name.contains("/") || name.contains("\\\\")) {
+                throw new IllegalArgumentException("manifest.json: недопустимое имя файла " + name);
+            }
             Map<String, Object> info = asMap(item.getValue());
             List<Object> res = asList(info.get("resolution"));
-            result.put(item.getKey(), new Entry(
-                    ((Long) res.get(0)).intValue(),
-                    ((Long) res.get(1)).intValue(),
-                    (String) info.get("sha256")));
+            if (res.size() != 2 || !(res.get(0) instanceof Long width) || !(res.get(1) instanceof Long height)
+                    || width < 1 || height < 1 || !(info.get("sha256") instanceof String sha)
+                    || !sha.matches("(?i)[0-9a-f]{64}")) {
+                throw new IllegalArgumentException("manifest.json: неверные resolution или sha256 для " + name);
+            }
+            result.put(name, new Entry(Math.toIntExact(width), Math.toIntExact(height), sha));
         }
         return result;
     }
@@ -56,6 +62,13 @@ public final class ManifestReader {
             this.s = s;
         }
 
+        Object parseDocument() {
+            Object value = parseValue();
+            skipWs();
+            if (pos != s.length()) throw error("лишние данные после JSON");
+            return value;
+        }
+
         Object parseValue() {
             skipWs();
             char c = peek();
@@ -80,6 +93,7 @@ public final class ManifestReader {
                 String key = parseString();
                 skipWs();
                 expect(':');
+                if (m.containsKey(key)) throw error("повторяющийся ключ " + key);
                 m.put(key, parseValue());
                 skipWs();
                 char c = next();
@@ -118,36 +132,44 @@ public final class ManifestReader {
             StringBuilder sb = new StringBuilder();
             while (true) {
                 char c = next();
-                if (c == '"') {
-                    return sb.toString();
-                }
+                if (c == '"') return sb.toString();
+                if (c < 0x20) throw error("управляющий символ в строке");
                 if (c != '\\') {
                     sb.append(c);
                     continue;
                 }
-                char e = next();
-                switch (e) {
+                char escape = next();
+                switch (escape) {
+                    case '"' -> sb.append('"');
+                    case '\\' -> sb.append('\\');
+                    case '/' -> sb.append('/');
+                    case 'b' -> sb.append('\b');
+                    case 'f' -> sb.append('\f');
                     case 'n' -> sb.append('\n');
+                    case 'r' -> sb.append('\r');
                     case 't' -> sb.append('\t');
                     case 'u' -> {
-                        if (pos + 4 > s.length()) {
-                            throw error("обрезанная escape-последовательность");
-                        }
-                        sb.append((char) Integer.parseInt(s.substring(pos, pos + 4), 16));
+                        if (pos + 4 > s.length()) throw error("обрезанная escape-последовательность");
+                        try { sb.append((char) Integer.parseInt(s.substring(pos, pos + 4), 16)); }
+                        catch (NumberFormatException e) { throw error("неверная Unicode escape-последовательность"); }
                         pos += 4;
                     }
-                    default -> sb.append(e);
+                    default -> throw error("недопустимая escape-последовательность");
                 }
             }
         }
 
         private Long parseNumber() {
             int start = pos;
-            while (pos < s.length() && "-0123456789".indexOf(s.charAt(pos)) >= 0) {
+            if (pos < s.length() && s.charAt(pos) == '-') pos++;
+            if (pos >= s.length() || s.charAt(pos) < '0' || s.charAt(pos) > '9')
+                throw error("ожидалось целое число");
+            if (s.charAt(pos) == '0') {
                 pos++;
-            }
-            if (start == pos) {
-                throw error("неожиданный символ '" + s.charAt(pos) + "'");
+                if (pos < s.length() && s.charAt(pos) >= '0' && s.charAt(pos) <= '9')
+                    throw error("ноль не может иметь ведущие цифры");
+            } else {
+                while (pos < s.length() && s.charAt(pos) >= '0' && s.charAt(pos) <= '9') pos++;
             }
             return Long.parseLong(s.substring(start, pos));
         }
@@ -172,8 +194,10 @@ public final class ManifestReader {
         }
 
         private void skipWs() {
-            while (pos < s.length() && Character.isWhitespace(s.charAt(pos))) {
-                pos++;
+            while (pos < s.length()) {
+                char c = s.charAt(pos);
+                if (c == ' ' || c == '\t' || c == '\n' || c == '\r') pos++;
+                else break;
             }
         }
 
